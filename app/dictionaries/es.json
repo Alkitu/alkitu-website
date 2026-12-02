@@ -831,7 +831,7 @@
             "name": "Sitio Web:",
             "fallback": "",
             "active": true,
-            "url": "https://alkitu.com/gousty"
+            "url": "https://www.alkitu.com/gousty"
           },
           {
             "name": "Repositorio:",
@@ -1452,7 +1452,7 @@
       "description": "El responsable del tratamiento de tus datos personales es:",
       "entity": "Alkitu",
       "email": "info@alkitu.com",
-      "website": "https://alkitu.com"
+      "website": "https://www.alkitu.com"
     },
     "dataWeCollect": {
       "title": "Datos que Recopilamos",

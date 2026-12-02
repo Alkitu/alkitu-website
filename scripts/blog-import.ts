@@ -57,7 +57,7 @@ if (!SERVICE_KEY && !DRY_RUN) {
 // --- mapping ---------------------------------------------------------------
 
 const BLOG_DIR = path.join(process.cwd(), 'content', 'blog');
-const SITE = 'https://alkitu.com';
+const SITE = 'https://www.alkitu.com'; // keep in sync with lib/site.ts
 
 /** Kept in sync with lib/blog/slug.ts */
 function categoriaToSlug(categoria: string): string {

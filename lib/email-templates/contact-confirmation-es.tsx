@@ -55,13 +55,13 @@ export default function ContactConfirmationES({ name }: ContactConfirmationESPro
 
           {/* Links Section */}
           <Section style={linksSection}>
-            <Link href="https://alkitu.com/es/projects" style={linkButton}>
+            <Link href="https://www.alkitu.com/es/projects" style={linkButton}>
               🚀 Nuestros Proyectos
             </Link>
-            <Link href="https://alkitu.com/es/about" style={linkButton}>
+            <Link href="https://www.alkitu.com/es/about" style={linkButton}>
               👥 Sobre Nosotros
             </Link>
-            <Link href="https://alkitu.com/es/blog" style={linkButton}>
+            <Link href="https://www.alkitu.com/es/blog" style={linkButton}>
               📝 Blog
             </Link>
           </Section>

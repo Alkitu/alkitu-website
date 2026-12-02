@@ -11,14 +11,23 @@ import type { ProjectWithCategories } from "@/lib/types";
 import { createClient } from "@/lib/supabase/client";
 
 
-function ProjectPageClient() {
+interface ProjectPageClientProps {
+  /**
+   * Project already read on the server. When present the page renders its
+   * content in the server HTML (what crawlers see) and skips the client fetch.
+   */
+  initialProject?: ProjectWithCategories | null;
+}
+
+function ProjectPageClient({ initialProject = null }: ProjectPageClientProps) {
   const { translations: _translations, locale } = useTranslationContext();
   const params = useParams();
   const projectSlug = params.project as string;
+  const hasInitial = !!initialProject && initialProject.slug === projectSlug;
 
   // Project data from database
-  const [project, setProject] = useState<ProjectWithCategories | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [project, setProject] = useState<ProjectWithCategories | null>(hasInitial ? initialProject : null);
+  const [loading, setLoading] = useState(!hasInitial);
   const [error, setError] = useState<string | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authorProfiles, setAuthorProfiles] = useState<{ username: string; name: string; photo?: string }[]>([]);
@@ -33,18 +42,26 @@ function ProjectPageClient() {
     checkAuth();
   }, []);
 
-  // Fetch project from database
+  // Fetch project from database (only when the server did not provide it)
   useEffect(() => {
     const fetchProject = async () => {
       try {
-        const response = await fetch(`/api/projects/${projectSlug}`);
-        const data = await response.json();
+        let current: ProjectWithCategories | null = hasInitial ? initialProject : null;
 
-        if (data.success) {
-          setProject(data.data.project);
+        if (!current) {
+          const response = await fetch(`/api/projects/${projectSlug}`);
+          const data = await response.json();
+          if (data.success) {
+            current = data.data.project as ProjectWithCategories;
+            setProject(current);
+          } else {
+            setError(data.error?.message || 'Project not found');
+          }
+        }
 
+        if (current) {
           // Fetch author profiles
-          const authors = data.data.project.authors;
+          const authors = current.authors;
           if (authors && authors.length > 0) {
             const profiles = await Promise.all(
               authors.map(async (username: string) => {
@@ -65,8 +82,6 @@ function ProjectPageClient() {
             );
             setAuthorProfiles(profiles);
           }
-        } else {
-          setError(data.error?.message || 'Project not found');
         }
       } catch (err) {
         console.error('Error fetching project:', err);
@@ -78,7 +93,7 @@ function ProjectPageClient() {
     };
 
     fetchProject();
-  }, [projectSlug]);
+  }, [projectSlug, hasInitial, initialProject]);
 
   // Loading state
   if (loading) {
@@ -115,34 +130,12 @@ function ProjectPageClient() {
   const about = locale === 'es' ? project.about_es : project.about_en;
   const description = locale === 'es' ? project.description_es : project.description_en;
 
-  // JSON-LD structured data for SEO
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "CreativeWork",
-    "name": title,
-    "description": about || description,
-    "image": project.image,
-    "url": typeof window !== 'undefined' ? window.location.href : '',
-    "creator": {
-      "@type": "Organization",
-      "name": "Alkitu",
-    },
-    ...(authorProfiles.length > 0 && {
-      "author": authorProfiles.map((a) => ({
-        "@type": "Person",
-        "name": a.name,
-        ...(a.photo && { "image": a.photo }),
-      })),
-    }),
-    "keywords": project.tags?.join(', '),
-  };
+  // The CreativeWork JSON-LD is emitted by the server page (page.tsx). A second
+  // copy here used `window.location.href` as its url, which is empty in the
+  // server HTML and would differ between server and client renders.
 
   return (
     <div className='lg:flex w-screen max-w-full min-h-[calc(100dvh-5rem)]'>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
       <section
         className='w-full lg:w-[60%] min-h-[calc(100dvh-5rem)] relative overflow-hidden flex justify-center items-center pt-20 pb-[2vw] lg:pt-0 lg:pb-0'
         style={{ viewTransitionName: 'project-gallery' }}

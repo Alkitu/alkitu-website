@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
-import { getSeoAlternates } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import { getDictionary } from "@/lib/dictionary";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import Link from "next/link";
@@ -8,11 +8,12 @@ import Link from "next/link";
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
   const text = await getDictionary(lang);
-  return {
+  return pageMetadata({
+    lang,
+    path: '/privacy-policy',
     title: text.privacyPolicyPage.title,
     description: text.privacyPolicyPage.metaDescription,
-    alternates: getSeoAlternates(lang, '/privacy-policy'),
-  };
+  });
 }
 
 export default async function PrivacyPolicyPage({

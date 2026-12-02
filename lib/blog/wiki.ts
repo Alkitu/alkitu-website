@@ -8,6 +8,7 @@
 
 import { cache } from 'react';
 import { createAnalyticsClient } from '@/lib/supabase/analytics';
+import { SITE_URL } from '@/lib/site';
 import type { GlossaryTerm, TermRef } from '@/lib/agent/glosario';
 
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
@@ -108,7 +109,7 @@ export const getTermSlugs = cache(async (): Promise<string[]> => {
 
 /** DefinedTerm structured data for a glossary entry. */
 export function definedTermLd(term: GlossaryTerm, lang: 'es' | 'en') {
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
+  const site = SITE_URL;
   return {
     '@context': 'https://schema.org',
     '@type': 'DefinedTerm',

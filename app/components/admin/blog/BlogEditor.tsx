@@ -594,7 +594,7 @@ export function BlogEditor({ initial }: BlogEditorProps) {
               value={form.canonical ?? ''}
               onChange={(e) => set('canonical', e.target.value || null)}
               className={inputClass}
-              placeholder="https://alkitu.com/es/blog/categoria/slug"
+              placeholder="https://www.alkitu.com/es/blog/categoria/slug"
             />
           </div>
         </div>

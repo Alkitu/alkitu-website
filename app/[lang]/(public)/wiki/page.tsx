@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { Locale } from '@/i18n.config';
-import { getSeoAlternates } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import TailwindGrid from '@/app/components/templates/grid';
 import { getTerms, tituloDe, definicionDe } from '@/lib/blog/wiki';
 
@@ -13,14 +13,15 @@ export async function generateMetadata({
   params: Promise<{ lang: Locale }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  return {
+  return pageMetadata({
+    lang,
+    path: '/wiki',
     title: lang === 'es' ? 'Glosario' : 'Glossary',
     description:
       lang === 'es'
         ? 'Definiciones de los conceptos que usamos en marketing, diseño y desarrollo.'
         : 'Definitions of the concepts we use across marketing, design and development.',
-    alternates: getSeoAlternates(lang, '/wiki'),
-  };
+  });
 }
 
 export default async function WikiIndexPage({

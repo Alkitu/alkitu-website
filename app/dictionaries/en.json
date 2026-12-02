@@ -830,7 +830,7 @@
             "name": "Website",
             "fallback": "",
             "active": true,
-            "url": "https://alkitu.com/gousty"
+            "url": "https://www.alkitu.com/gousty"
           },
           {
             "name": "Repository:",
@@ -1489,7 +1489,7 @@
       "description": "The data controller responsible for your personal data is:",
       "entity": "Alkitu",
       "email": "info@alkitu.com",
-      "website": "https://alkitu.com"
+      "website": "https://www.alkitu.com"
     },
     "dataWeCollect": {
       "title": "Data We Collect",

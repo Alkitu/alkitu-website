@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { createAnalyticsClient } from '@/lib/supabase/analytics';
 import { getDictionary } from '@/lib/dictionary';
-import { getSeoAlternates } from '@/lib/seo';
+import { pageMetadata, toMetaDescription } from '@/lib/seo';
 import type { Locale } from '@/i18n.config';
 import {
   localizeText,
@@ -177,25 +177,23 @@ export async function generateMetadata({
   }
 
   const bio = localizeText(profile.bio, lang);
-  const title = `${username} - ${text.profile.public.professionalProfile}`;
-  const description = bio || `${text.profile.public.professionalProfile} - ${username}`;
+  const displayName =
+    profile.display_name ||
+    [profile.first_name, profile.last_name].filter(Boolean).join(' ') ||
+    username;
+  const title = `${displayName} - ${text.profile.public.professionalProfile}`;
+  const description =
+    toMetaDescription(bio) || `${text.profile.public.professionalProfile} - ${displayName}`;
 
-  return {
+  const metadata = pageMetadata({
+    lang,
+    path: `/profile/${username}`,
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      images: profile.photo_url ? [profile.photo_url] : [],
-    },
-    twitter: {
-      card: 'summary',
-      title,
-      description,
-      images: profile.photo_url ? [profile.photo_url] : [],
-    },
-    alternates: getSeoAlternates(lang, `/profile/${username}`),
-  };
+    type: 'profile',
+    images: profile.photo_url ? [{ url: profile.photo_url, alt: displayName }] : undefined,
+  });
+  return { ...metadata, twitter: { ...metadata.twitter, card: 'summary' } };
 }
 
 /**

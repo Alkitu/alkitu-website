@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
-import { getSeoAlternates } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import { getDictionary } from "@/lib/dictionary";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import { AboutHero } from "@/app/components/organisms/about-hero";
@@ -12,13 +12,14 @@ import { Breadcrumbs } from '@/app/components/molecules/breadcrumbs';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
-  return {
+  return pageMetadata({
+    lang,
+    path: '/about',
     title: lang === 'es' ? 'Sobre Nosotros' : 'About Us',
     description: lang === 'es'
       ? 'Conoce al equipo detrás de Alkitu, agencia digital en España'
       : 'Meet the team behind Alkitu, digital agency in Spain',
-    alternates: getSeoAlternates(lang, '/about'),
-  };
+  });
 }
 
 export default async function AboutPage({

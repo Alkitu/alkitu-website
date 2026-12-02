@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
-import { getSeoAlternates } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import { getDictionary } from "@/lib/dictionary";
 import { BlogContent } from "@/app/components/organisms/blog-content";
 import { getPosts, getCategories } from '@/lib/blog/queries';
@@ -14,13 +14,14 @@ export const revalidate = 3600; // 1 hour
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
-  return {
+  return pageMetadata({
+    lang,
+    path: '/blog',
     title: 'Blog',
     description: lang === 'es'
       ? 'Artículos sobre marketing digital, branding, desarrollo web y emprendimiento'
       : 'Articles about digital marketing, branding, web development and entrepreneurship',
-    alternates: getSeoAlternates(lang, '/blog'),
-  };
+  });
 }
 
 export default async function BlogPage({

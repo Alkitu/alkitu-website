@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
 import { getDictionary } from "@/lib/dictionary";
-import { getSeoAlternates, getServiceSchema, getFaqSchema } from "@/lib/seo";
+import { pageMetadata, getServiceSchema, getFaqSchema } from "@/lib/seo";
 import { Breadcrumbs } from "@/app/components/molecules/breadcrumbs";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import { ServiceHero, ServiceSection } from "../components";
@@ -13,11 +13,12 @@ import { createClient } from "@/lib/supabase/server";
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
   const text = await getDictionary(lang);
-  return {
+  return pageMetadata({
+    lang,
+    path: '/servicios/branding',
     title: text.servicios.branding.hero.title,
     description: text.servicios.branding.hero.subtitle,
-    alternates: getSeoAlternates(lang, '/servicios/branding'),
-  };
+  });
 }
 
 // Icon mapper for Branding services
@@ -79,7 +80,7 @@ export default async function BrandingPage({
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getServiceSchema({
       name: 'Branding',
       description: 'Servicio profesional de branding: diseño de logo, naming, guía de estilo, manual de marca e ingeniería de marca. Metodología basada en ISO 20671.',
-      url: 'https://alkitu.com/es/servicios/branding',
+      url: `/${lang}/servicios/branding`,
     })) }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getFaqSchema([
       { question: '¿Qué incluye un servicio de branding profesional?', answer: 'Un servicio de branding profesional incluye diseño de logo, naming, guía de estilo visual, manual de marca y estrategia de posicionamiento. En Alkitu seguimos una metodología basada en la norma ISO 20671 de valoración de marca.' },

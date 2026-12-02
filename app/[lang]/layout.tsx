@@ -12,6 +12,9 @@ import es from "@/app/dictionaries/es.json";
 import { headers } from "next/headers";
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { SITE_URL, ORGANIZATION_ID, WEBSITE_ID, absoluteUrl } from '@/lib/site';
+import { DEFAULT_OG_IMAGE } from '@/lib/seo';
 
 const translations = { en, es };
 
@@ -25,7 +28,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 // SEO: metadataBase is REQUIRED for Open Graph images to resolve correctly
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com'),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Alkitu | Ingeniería de Software',
     template: '%s | Alkitu',
@@ -34,18 +37,19 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Alkitu',
     description: 'Soluciones de ingeniería de software y desarrollo web',
-    url: '/',
+    // No `url` here on purpose: every page inheriting it would declare the
+    // home page as its og:url. Pages set their own via `pageMetadata()`.
     siteName: 'Alkitu',
     locale: 'es_ES',
     type: 'website',
-    images: [{ url: '/og-default.jpg', width: 1200, height: 630, alt: 'Alkitu - Agencia Digital' }],
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Alkitu',
     description: 'Soluciones de ingeniería de software y desarrollo web',
     creator: '@alkitu',
-    images: ['/og-default.jpg'],
+    images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
     icon: '/icons/Icon_Alkitu.svg',
@@ -64,6 +68,10 @@ export default async function RootLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang: rawLang } = await params;
+  // Unknown first segments (e.g. `/apple-touch-icon.png`, which the proxy
+  // matcher skips because of the dot) used to reach this layout and crash with
+  // a 500 instead of answering 404.
+  if (!(i18n.locales as readonly string[]).includes(rawLang)) notFound();
   const lang = rawLang as Locale;
   const initialTranslations = translations[lang];
 
@@ -80,12 +88,18 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Organization",
+            "@id": ORGANIZATION_ID,
             "name": "Alkitu",
-            "url": "https://alkitu.com",
-            "logo": "https://alkitu.com/icons/Icon_Alkitu.svg",
+            // Name of the Google Business Profile listing, so both are read as one entity.
+            "alternateName": "Agencia Digital Alkitu",
+            "url": SITE_URL,
+            "logo": absoluteUrl('/images/logo/alkitu-icon-512.png'),
+            "image": absoluteUrl(DEFAULT_OG_IMAGE.url),
+            "email": "info@alkitu.com",
+            "telephone": "+34 611 132 050",
             "description": "Agencia digital especializada en branding, marketing digital, desarrollo web y productos digitales a medida",
             "foundingDate": "2020",
-            "founders": [
+            "founder": [
               { "@type": "Person", "name": "Luis Urdaneta", "jobTitle": "Fundador y CTO" },
               { "@type": "Person", "name": "Leonel Perez", "jobTitle": "Cofundador y Product Builder" }
             ],
@@ -119,6 +133,7 @@ export default async function RootLayout({
             "contactPoint": {
               "@type": "ContactPoint",
               "email": "info@alkitu.com",
+              "telephone": "+34 611 132 050",
               "contactType": "customer service",
               "availableLanguage": ["Spanish", "English"]
             }
@@ -129,13 +144,11 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "WebSite",
+            "@id": WEBSITE_ID,
             "name": "Alkitu",
-            "url": "https://alkitu.com",
+            "url": SITE_URL,
             "inLanguage": ["es", "en"],
-            "publisher": {
-              "@type": "Organization",
-              "name": "Alkitu"
-            },
+            "publisher": { "@id": ORGANIZATION_ID },
             "speakable": {
               "@type": "SpeakableSpecification",
               "cssSelector": ["h1", ".hero-description", "[data-speakable]"]

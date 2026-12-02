@@ -6,6 +6,7 @@ import TailwindGrid from '@/app/components/templates/grid';
 import { Breadcrumbs } from '@/app/components/molecules/breadcrumbs';
 import { getTerm, getTermSlugs, tituloDe, definicionDe, definedTermLd } from '@/lib/blog/wiki';
 import { searchContent } from '@/lib/agent/content';
+import { pageMetadata, toMetaDescription } from '@/lib/seo';
 
 export const revalidate = 3600;
 
@@ -21,23 +22,17 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: TermPageProps): Promise<Metadata> {
   const { lang, termino } = await params;
   const term = await getTerm(termino);
-  if (!term) return { title: 'Term not found' };
+  if (!term) return { title: 'Term not found', robots: { index: false } };
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
   const titulo = tituloDe(term, lang as 'es' | 'en');
 
-  return {
+  return pageMetadata({
+    lang,
+    path: `/wiki/${term.slug}`,
     title: titulo,
-    description: definicionDe(term, lang as 'es' | 'en').slice(0, 155),
-    alternates: {
-      canonical: `${baseUrl}/${lang}/wiki/${term.slug}`,
-      languages: {
-        es: `${baseUrl}/es/wiki/${term.slug}`,
-        en: `${baseUrl}/en/wiki/${term.slug}`,
-        'x-default': `${baseUrl}/es/wiki/${term.slug}`,
-      },
-    },
-  };
+    description: toMetaDescription(definicionDe(term, lang as 'es' | 'en')),
+    type: 'article',
+  });
 }
 
 export default async function WikiTermPage({ params }: TermPageProps) {
