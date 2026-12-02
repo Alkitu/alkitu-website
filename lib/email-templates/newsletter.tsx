@@ -220,13 +220,13 @@ export function EnglishWelcomeEmail() {
 
           {/* Links Section */}
           <Section style={linksSection}>
-            <Link href="https://alkitu.com/en/projects" style={linkButton}>
+            <Link href="https://www.alkitu.com/en/projects" style={linkButton}>
               🚀 Our Projects
             </Link>
-            <Link href="https://alkitu.com/en/blog" style={linkButton}>
+            <Link href="https://www.alkitu.com/en/blog" style={linkButton}>
               📝 Blog
             </Link>
-            <Link href="https://alkitu.com/en/about" style={linkButton}>
+            <Link href="https://www.alkitu.com/en/about" style={linkButton}>
               👥 About Us
             </Link>
           </Section>
@@ -297,13 +297,13 @@ export function SpanishWelcomeEmail() {
 
           {/* Links Section */}
           <Section style={linksSection}>
-            <Link href="https://alkitu.com/es/projects" style={linkButton}>
+            <Link href="https://www.alkitu.com/es/projects" style={linkButton}>
               🚀 Nuestros Proyectos
             </Link>
-            <Link href="https://alkitu.com/es/blog" style={linkButton}>
+            <Link href="https://www.alkitu.com/es/blog" style={linkButton}>
               📝 Blog
             </Link>
-            <Link href="https://alkitu.com/es/about" style={linkButton}>
+            <Link href="https://www.alkitu.com/es/about" style={linkButton}>
               👥 Sobre Nosotros
             </Link>
           </Section>
@@ -371,10 +371,10 @@ export function EnglishGoodbyeEmail() {
 
           {/* Links Section */}
           <Section style={linksSection}>
-            <Link href="https://alkitu.com/en/contact" style={linkButton}>
+            <Link href="https://www.alkitu.com/en/contact" style={linkButton}>
               📧 Subscribe Again
             </Link>
-            <Link href="https://alkitu.com/en" style={linkButton}>
+            <Link href="https://www.alkitu.com/en" style={linkButton}>
               🏠 Visit Our Website
             </Link>
           </Section>
@@ -442,10 +442,10 @@ export function SpanishGoodbyeEmail() {
 
           {/* Links Section */}
           <Section style={linksSection}>
-            <Link href="https://alkitu.com/es/contact" style={linkButton}>
+            <Link href="https://www.alkitu.com/es/contact" style={linkButton}>
               📧 Suscribirte de Nuevo
             </Link>
-            <Link href="https://alkitu.com/es" style={linkButton}>
+            <Link href="https://www.alkitu.com/es" style={linkButton}>
               🏠 Visitar Nuestro Sitio
             </Link>
           </Section>

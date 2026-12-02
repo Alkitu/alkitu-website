@@ -1,7 +1,6 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { permanentRedirect } from 'next/navigation';
-import BlogNotFound from '@/app/components/organisms/errors/BlogNotFound';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { MDXContent } from '@/app/components/organisms/mdx-content';
 import { PostHero } from '@/app/components/organisms/post-hero';
 import { Locale } from '@/i18n.config';
@@ -12,13 +11,14 @@ import { Breadcrumbs } from '@/app/components/molecules/breadcrumbs';
 import { RelatedPosts } from '@/app/components/molecules/related-posts';
 import {
   getPost,
-  getPosts,
   getPostRoutes,
   getRelatedPosts,
   getTranslation,
   getAuthorPhoto,
 } from '@/lib/blog/queries';
 import { postSchemas } from '@/lib/blog/jsonld';
+import { pageMetadata, toMetaDescription } from '@/lib/seo';
+import { SITE_URL } from '@/lib/site';
 import type { BlogLocale } from '@/lib/types/blog';
 
 export const revalidate = 3600;
@@ -39,11 +39,12 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
   const { lang, id } = await params;
   const post = await getPost(lang as BlogLocale, id);
 
+  // The page answers 404 (see below); this only titles that response.
   if (!post) {
-    return { title: 'Post Not Found' };
+    return { title: lang === 'es' ? 'Artículo no encontrado' : 'Post not found', robots: { index: false } };
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
+  const baseUrl = SITE_URL;
 
   // hreflang resolves through translation_group_id, not by matching slugs, so
   // pairs whose slugs diverge across locales are still linked correctly.
@@ -58,31 +59,26 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     languages['x-default'] = `${baseUrl}${post.locale === 'es' ? post.url : twin.url}`;
   }
 
-  return {
+  const metadata = pageMetadata({
+    lang,
     title: post.title,
-    description: post.metaDescription ?? undefined,
+    description: post.metaDescription ?? toMetaDescription(post.excerpt),
+    type: 'article',
+    images: post.image
+      ? [{ url: post.image, width: 1200, height: 630, alt: post.imageAlt ?? post.title }]
+      : undefined,
+    alternates: { canonical: `${baseUrl}${post.url}`, languages },
+  });
+
+  return {
+    ...metadata,
     keywords: post.keywords,
     openGraph: {
-      title: post.title,
-      description: post.metaDescription ?? undefined,
+      ...metadata.openGraph,
       type: 'article',
       publishedTime: post.date ?? undefined,
       modifiedTime: post.updatedAt ?? post.date ?? undefined,
       authors: post.author ? [post.author] : undefined,
-      images: post.image
-        ? [{ url: post.image, width: 1200, height: 630, alt: post.imageAlt ?? post.title }]
-        : [],
-      locale: lang === 'es' ? 'es_ES' : 'en_US',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: post.title,
-      description: post.metaDescription ?? undefined,
-      images: post.image ? [post.image] : [],
-    },
-    alternates: {
-      canonical: `${baseUrl}${post.url}`,
-      languages,
     },
   };
 }
@@ -91,10 +87,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { lang, category, id } = await params;
   const post = await getPost(lang as BlogLocale, id);
 
-  if (!post) {
-    const allPosts = await getPosts(lang as BlogLocale);
-    return <BlogNotFound allPosts={allPosts} currentLocale={lang} />;
-  }
+  // 404 with the "suggested posts" UI from ./not-found.tsx. Rendering that UI
+  // here directly returned a 200 (soft 404).
+  if (!post) notFound();
 
   // The category segment used to be decorative: any value resolved the post,
   // so every article was reachable at unlimited URLs. Send wrong segments to
@@ -103,8 +98,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     permanentRedirect(post.url);
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
-  const shareUrl = `${baseUrl}${post.url}`;
+  const shareUrl = `${SITE_URL}${post.url}`;
 
   const [authorPhotoUrl, related] = await Promise.all([
     getAuthorPhoto(post.authorUsername),

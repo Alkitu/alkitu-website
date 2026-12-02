@@ -1,3 +1,7 @@
+// Lives in the `(list)` route group so it only wraps the projects list. When it
+// sat in `projects/`, it also wrapped `projects/[project]`: the response started
+// streaming before the page knew the project was missing, so `notFound()` could
+// only answer 200 + noindex instead of a real 404.
 export default function ProjectsLoading() {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background">

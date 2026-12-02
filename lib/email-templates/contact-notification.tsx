@@ -353,7 +353,7 @@ export default function ContactNotification({
           <Section style={footer}>
             <Text style={footerText}>
               Este email fue enviado automáticamente desde el formulario de contacto de{' '}
-              <Link href="https://alkitu.com" style={footerLink}>alkitu.com</Link>
+              <Link href="https://www.alkitu.com" style={footerLink}>alkitu.com</Link>
             </Text>
             <Text style={footerText}>
               © {new Date().getFullYear()} Alkitu. Todos los derechos reservados.

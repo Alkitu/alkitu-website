@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
 import { getDictionary } from "@/lib/dictionary";
-import { getSeoAlternates, getServiceSchema, getFaqSchema } from "@/lib/seo";
+import { pageMetadata, getServiceSchema, getFaqSchema } from "@/lib/seo";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import { ServiceHero, ServiceSection } from "../components";
 import FinalCTA from "../components/FinalCTA";
@@ -14,11 +14,12 @@ import { Breadcrumbs } from "@/app/components/molecules/breadcrumbs";
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
   const text = await getDictionary(lang);
-  return {
+  return pageMetadata({
+    lang,
+    path: '/servicios/marketing-digital',
     title: text.servicios.marketingDigital.hero.title,
     description: text.servicios.marketingDigital.hero.subtitle,
-    alternates: getSeoAlternates(lang, '/servicios/marketing-digital'),
-  };
+  });
 }
 
 // Icon mapper for Marketing Digital services
@@ -80,7 +81,7 @@ export default async function MarketingDigitalPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getServiceSchema({
         name: 'Marketing Digital',
         description: 'Servicio de marketing digital: SEO, SEM, redes sociales, email marketing y analítica. Basado en el framework See-Think-Do-Care de Google.',
-        url: 'https://alkitu.com/es/servicios/marketing-digital',
+        url: `/${lang}/servicios/marketing-digital`,
       })) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getFaqSchema([
         { question: '¿Qué incluye un servicio de marketing digital?', answer: 'Nuestro servicio incluye SEO (posicionamiento orgánico), SEM (publicidad en buscadores), gestión de redes sociales, email marketing y analítica web. Todo estructurado sobre el Ciclo de Valor Digital basado en el framework See-Think-Do-Care de Google.' },

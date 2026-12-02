@@ -1,117 +1,192 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
+import { DEFAULT_LOCALE } from '@/lib/seo';
 import {
   getProjectsForSitemap,
-  generateProjectSitemapEntries,
+  getTermsForSitemap,
+  getExistingProfiles,
+  newest,
 } from '@/lib/sitemap-utils';
 import { getAllPosts } from '@/lib/blog/queries';
-import { getTermSlugs } from '@/lib/blog/wiki';
+import type { BlogPost } from '@/lib/types/blog';
+
+/**
+ * sitemap.xml
+ *
+ * Rules (checked by `scripts/check-seo.ts`):
+ * - Every URL is on the canonical origin (`SITE_URL`) and answers 200 without
+ *   a redirect. That is why the bare root (`/`, which redirects to `/es`) is
+ *   not listed.
+ * - Only indexable pages: no login, newsletter utilities or noindex landings.
+ * - `lastmod` is the real date the content changed. Pages without a reliable
+ *   date (about, services, legal…) carry no lastmod rather than a fake one;
+ *   the previous version stamped them with the time of each request, which
+ *   teaches search engines to ignore the field.
+ * - Each entry lists its translations (hreflang), mirroring the page's tags.
+ */
+
+// Cached and rebuilt at most once an hour instead of on every request.
+export const revalidate = 3600;
+
+type Locale = 'es' | 'en';
+const LOCALES: Locale[] = ['es', 'en'];
+type Entry = MetadataRoute.Sitemap[number];
+
+const url = (path: string) => `${SITE_URL}${path}`;
+
+/** hreflang block for a page whose path is identical in every locale. */
+function samePathLanguages(pathAfterLocale: string) {
+  return {
+    languages: {
+      ...Object.fromEntries(LOCALES.map((l) => [l, url(`/${l}${pathAfterLocale}`)])),
+      'x-default': url(`/${DEFAULT_LOCALE}${pathAfterLocale}`),
+    },
+  };
+}
+
+/** One entry per locale for a page that exists with the same path in both. */
+function bilingual(
+  pathAfterLocale: string,
+  opts: { lastModified?: Date | ((l: Locale) => Date | undefined); priority: number; changeFrequency: Entry['changeFrequency'] }
+): Entry[] {
+  return LOCALES.map((locale) => {
+    const lastModified =
+      typeof opts.lastModified === 'function' ? opts.lastModified(locale) : opts.lastModified;
+    return {
+      url: url(`/${locale}${pathAfterLocale}`),
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: opts.changeFrequency,
+      priority: opts.priority,
+      alternates: samePathLanguages(pathAfterLocale),
+    };
+  });
+}
+
+function postDate(p: BlogPost): string | null {
+  return p.updatedAt ?? p.date;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://alkitu.com';
-  const locales = ['en', 'es'];
-  const currentDate = new Date();
-
-  // Static routes that exist in both locales
-  const staticRoutes = [
-    '',           // Homepage
-    '/about',
-    '/projects',
-    '/blog',
-    '/contact',
-    '/servicios/branding',
-    '/servicios/marketing-digital',
-    '/servicios/product-building',
-    '/servicios/ingenieria-de-marca',
-    '/servicios/webs-corporativas',
-    '/servicios/product-building/web-app-custom',
-    '/privacy-policy',
-    '/cookie-policy',
-  ];
-
-  // Generate sitemap entries for all locales
-  const localeRoutes = locales.flatMap((locale) =>
-    staticRoutes.map((route) => ({
-      url: `${baseUrl}/${locale}${route}`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: route === '' ? 1.0 : route.startsWith('/servicios') ? 0.9 : route.startsWith('/privacy') || route.startsWith('/cookie') ? 0.3 : 0.8,
-    }))
-  );
-
-  // Add root redirect (lower priority)
-  const rootRoute = {
-    url: baseUrl,
-    lastModified: currentDate,
-    changeFrequency: 'weekly' as const,
-    priority: 0.5,
-  };
-
-  // Fetch and add dynamic project routes
-  const projects = await getProjectsForSitemap();
-  const projectRoutes = generateProjectSitemapEntries(projects, baseUrl, locales);
-
-  // Blog posts.
-  //
-  // `post.url` is built from the stored `categoria_slug`, so the sitemap now
-  // agrees with the canonical tag and the on-page links. Previously this file
-  // derived the category slug with its own regex (`/\s+/`, missing slashes),
-  // which is why it published `/blog/diseno-ux/ui` and `/blog/general/...`
-  // URLs that contradicted every canonical on the site.
-  const blogPosts = await getAllPosts();
-
-  const blogPostRoutes = blogPosts.map((post) => ({
-    url: `${baseUrl}${post.url}`,
-    lastModified: post.updatedAt
-      ? new Date(post.updatedAt)
-      : post.date
-        ? new Date(post.date)
-        : currentDate,
-    changeFrequency: 'monthly' as const,
-    priority: post.featured ? 0.9 : post.prioridad,
-  }));
-
-  // Category listings \u2014 these are real pages now (app/[lang]/blog/[category]),
-  // so the entries below resolve instead of 404ing.
-  const categoriesByLocale = new Map<string, Set<string>>();
-  for (const post of blogPosts) {
-    const set = categoriesByLocale.get(post.locale) ?? new Set<string>();
-    set.add(post.categorySlug);
-    categoriesByLocale.set(post.locale, set);
-  }
-
-  const blogCategoryRoutes = [...categoriesByLocale.entries()].flatMap(
-    ([locale, slugs]) =>
-      [...slugs].map((category) => ({
-        url: `${baseUrl}/${locale}/blog/${category}`,
-        lastModified: currentDate,
-        changeFrequency: 'weekly' as const,
-        priority: 0.8,
-      }))
-  );
-
-  // Glossary: index + one page per published term, in both locales.
-  const termSlugs = await getTermSlugs();
-  const wikiRoutes = locales.flatMap((locale) => [
-    {
-      url: `${baseUrl}/${locale}/wiki`,
-      lastModified: currentDate,
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    },
-    ...termSlugs.map((slug) => ({
-      url: `${baseUrl}/${locale}/wiki/${slug}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    })),
+  const [posts, projects, terms] = await Promise.all([
+    getAllPosts(),
+    getProjectsForSitemap(),
+    getTermsForSitemap(),
   ]);
 
+  const postsIn = (locale: Locale) => posts.filter((p) => p.locale === locale);
+  const newestPost = (locale: Locale) => newest(postsIn(locale).map(postDate));
+  const newestProject = newest(projects.map((p) => p.updated_at));
+  const newestTerm = newest(terms.map((t) => t.updated_at));
+
+  // --- Static pages ---------------------------------------------------------
+  const staticEntries: Entry[] = [
+    ...bilingual('', {
+      // The home lists the latest posts and projects.
+      lastModified: (l) => newest([newestPost(l), newestProject]),
+      changeFrequency: 'weekly',
+      priority: 1.0,
+    }),
+    ...bilingual('/about', { changeFrequency: 'monthly', priority: 0.8 }),
+    ...bilingual('/projects', { lastModified: newestProject, changeFrequency: 'weekly', priority: 0.8 }),
+    ...bilingual('/blog', { lastModified: newestPost, changeFrequency: 'weekly', priority: 0.8 }),
+    ...bilingual('/contact', { changeFrequency: 'yearly', priority: 0.8 }),
+    ...[
+      '/servicios/branding',
+      '/servicios/marketing-digital',
+      '/servicios/product-building',
+      '/servicios/ingenieria-de-marca',
+      '/servicios/webs-corporativas',
+      '/servicios/product-building/web-app-custom',
+    ].flatMap((path) => bilingual(path, { changeFrequency: 'monthly', priority: 0.9 })),
+    ...bilingual('/privacy-policy', { changeFrequency: 'yearly', priority: 0.3 }),
+    ...bilingual('/cookie-policy', { changeFrequency: 'yearly', priority: 0.3 }),
+    ...bilingual('/wiki', { lastModified: newestTerm, changeFrequency: 'weekly', priority: 0.7 }),
+  ];
+
+  // --- Projects ---------------------------------------------------------------
+  const projectEntries = projects.flatMap((project) =>
+    bilingual(`/projects/${project.slug}`, {
+      lastModified: newest([project.updated_at]),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    })
+  );
+
+  // --- Blog posts -------------------------------------------------------------
+  // Translations are paired through translation_group_id (slugs may differ).
+  const byGroup = new Map<string, BlogPost[]>();
+  for (const post of posts) {
+    byGroup.set(post.translationGroupId, [...(byGroup.get(post.translationGroupId) ?? []), post]);
+  }
+
+  const postEntries: Entry[] = posts.map((post) => {
+    const group = byGroup.get(post.translationGroupId) ?? [post];
+    const lastModified = newest([postDate(post)]);
+    const entry: Entry = {
+      url: url(post.url),
+      ...(lastModified ? { lastModified } : {}),
+      changeFrequency: 'monthly',
+      priority: post.featured ? 0.9 : post.prioridad,
+    };
+    if (group.length > 1) {
+      const es = group.find((p) => p.locale === 'es');
+      entry.alternates = {
+        languages: {
+          ...Object.fromEntries(group.map((p) => [p.locale, url(p.url)])),
+          'x-default': url((es ?? post).url),
+        },
+      };
+    }
+    return entry;
+  });
+
+  // --- Blog categories ----------------------------------------------------------
+  const categories = new Map<string, { locales: Set<Locale>; dates: Map<Locale, Date | undefined> }>();
+  for (const locale of LOCALES) {
+    for (const post of postsIn(locale)) {
+      const cat = categories.get(post.categorySlug) ?? { locales: new Set(), dates: new Map() };
+      cat.locales.add(locale);
+      cat.dates.set(locale, newest([cat.dates.get(locale), postDate(post)]));
+      categories.set(post.categorySlug, cat);
+    }
+  }
+
+  const categoryEntries: Entry[] = [...categories.entries()].flatMap(([slug, cat]) =>
+    [...cat.locales].map((locale) => {
+      const path = `/blog/${slug}`;
+      const lastModified = cat.dates.get(locale);
+      return {
+        url: url(`/${locale}${path}`),
+        ...(lastModified ? { lastModified } : {}),
+        changeFrequency: 'weekly' as const,
+        priority: 0.8,
+        ...(cat.locales.size > 1 ? { alternates: samePathLanguages(path) } : {}),
+      };
+    })
+  );
+
+  // --- Glossary -------------------------------------------------------------------
+  const termEntries = terms.flatMap((term) =>
+    bilingual(`/wiki/${term.slug}`, {
+      lastModified: newest([term.updated_at]),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    })
+  );
+
+  // --- Author profiles (linked from every post they signed) ------------------------
+  const authors = [...new Set(posts.map((p) => p.authorUsername).filter((u): u is string => !!u))];
+  const profiles = await getExistingProfiles(authors);
+  const profileEntries = profiles.flatMap((username) =>
+    bilingual(`/profile/${username}`, { changeFrequency: 'monthly', priority: 0.5 })
+  );
+
   return [
-    rootRoute,
-    ...localeRoutes,
-    ...projectRoutes,
-    ...blogCategoryRoutes,
-    ...blogPostRoutes,
-    ...wikiRoutes,
+    ...staticEntries,
+    ...projectEntries,
+    ...categoryEntries,
+    ...postEntries,
+    ...termEntries,
+    ...profileEntries,
   ];
 }

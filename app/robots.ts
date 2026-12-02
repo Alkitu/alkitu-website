@@ -1,25 +1,41 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
+
+/**
+ * robots.txt
+ *
+ * Crawlers obey only the most specific group that names them, so a bot with
+ * its own group (e.g. Googlebot) ignores the `*` group entirely. Every group
+ * therefore repeats the same disallow list; before, the named groups allowed
+ * everything, including the admin and API paths.
+ *
+ * The admin lives under the locale (`/es/admin`, `/en/admin`), not at `/admin`.
+ */
+
+const DISALLOW = ['/api/', '/admin/', '/es/admin', '/en/admin'];
+
+// Search and AI crawlers named explicitly (GEO): an explicit allow is read as
+// a trust signal by some of them.
+const NAMED_BOTS = [
+  'Googlebot',
+  'Bingbot',
+  'Google-Extended',
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'PerplexityBot',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'anthropic-ai',
+];
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://alkitu.com';
-
   return {
     rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/admin/', '/api/'],
-      },
-      // Explicitly allow AI search engine bots (GEO optimization)
-      { userAgent: 'GPTBot', allow: '/' },
-      { userAgent: 'ChatGPT-User', allow: '/' },
-      { userAgent: 'PerplexityBot', allow: '/' },
-      { userAgent: 'ClaudeBot', allow: '/' },
-      { userAgent: 'anthropic-ai', allow: '/' },
-      { userAgent: 'Google-Extended', allow: '/' },
-      { userAgent: 'Googlebot', allow: '/' },
-      { userAgent: 'Bingbot', allow: '/' },
+      { userAgent: '*', allow: '/', disallow: DISALLOW },
+      { userAgent: NAMED_BOTS, allow: '/', disallow: DISALLOW },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -100,7 +100,7 @@ interface Row {
   content_updated_at: string | null;
 }
 
-const SITE = 'https://alkitu.com';
+const SITE = 'https://www.alkitu.com'; // keep in sync with lib/site.ts
 
 function readPosts(): Row[] {
   const rows: Row[] = [];

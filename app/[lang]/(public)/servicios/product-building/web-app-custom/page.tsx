@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
 import { getDictionary } from "@/lib/dictionary";
-import { getSeoAlternates, getServiceSchema, getFaqSchema } from "@/lib/seo";
+import { pageMetadata, getServiceSchema, getFaqSchema } from "@/lib/seo";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import { ServiceHero, ServiceSection } from "../../components";
 import FinalCTA from "../../components/FinalCTA";
@@ -13,11 +13,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
   const { lang } = await params;
   const text = await getDictionary(lang);
   const content = text?.servicios?.webAppCustom;
-  return {
+  return pageMetadata({
+    lang,
+    path: '/servicios/product-building/web-app-custom',
     title: content?.hero?.title || (lang === 'es' ? 'Web App Custom' : 'Custom Web App'),
     description: content?.hero?.subtitle || content?.hero?.description,
-    alternates: getSeoAlternates(lang, '/servicios/product-building/web-app-custom'),
-  };
+  });
 }
 
 export default async function WebAppCustomPage({
@@ -52,7 +53,7 @@ export default async function WebAppCustomPage({
           description: lang === 'es'
             ? 'Desarrollo de aplicaciones web a medida con React, Next.js y TypeScript. Desde e-commerce avanzado hasta dashboards empresariales, ERPs y plataformas SaaS.'
             : 'Custom web application development with React, Next.js, and TypeScript. From advanced e-commerce to enterprise dashboards, ERPs, and SaaS platforms.',
-          url: `https://alkitu.com/${lang}/servicios/product-building/web-app-custom`,
+          url: `/${lang}/servicios/product-building/web-app-custom`,
         }))
       }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{

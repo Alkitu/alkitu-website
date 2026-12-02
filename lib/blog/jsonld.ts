@@ -9,11 +9,11 @@
  */
 
 import type { BlogPost } from '@/lib/types/blog';
-
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
+import { SITE_URL as SITE, ORGANIZATION_ID } from '@/lib/site';
 
 const PUBLISHER = {
   '@type': 'Organization',
+  '@id': ORGANIZATION_ID,
   name: 'Alkitu',
   url: SITE,
   logo: {

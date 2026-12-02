@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
-import { getSeoAlternates } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import { SideBar } from "../components/organisms/sidebar";
 import { getDictionary } from "@/lib/dictionary";
 import TailwindGrid from "@/app/components/templates/grid";
@@ -16,13 +16,15 @@ import type { BlogLocale } from '@/lib/types/blog';
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
-  return {
-    title: { absolute: lang === 'es' ? 'Alkitu | Agencia Digital en España' : 'Alkitu | Digital Agency in Spain' },
+  return pageMetadata({
+    lang,
+    path: '',
+    absoluteTitle: true,
+    title: lang === 'es' ? 'Alkitu | Agencia Digital en España' : 'Alkitu | Digital Agency in Spain',
     description: lang === 'es'
       ? 'Agencia digital especializada en branding, marketing digital, desarrollo web y productos digitales a medida'
       : 'Digital agency specializing in branding, digital marketing, web development and custom digital products',
-    alternates: getSeoAlternates(lang),
-  };
+  });
 }
 
 export default async function Home({
