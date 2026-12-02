@@ -15,7 +15,7 @@ import FaqSection from './components/FaqSection';
 import FinalCtaSection from './components/FinalCtaSection';
 import LandingThemeDefault from './components/LandingThemeDefault';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
+import { SITE_URL } from '@/lib/site';
 
 export async function generateMetadata({
   params,
@@ -27,7 +27,9 @@ export async function generateMetadata({
   const meta = (text as any)?.landingWebDesign?.meta;
 
   return {
-    title: meta?.title,
+    // The dictionary title already ends in "| Alkitu"; `absolute` skips the
+    // layout template, which made it "... | Alkitu | Alkitu".
+    title: meta?.title ? { absolute: meta.title } : undefined,
     description: meta?.description,
     // Ad landings should NOT compete with the SEO main pages.
     robots: {

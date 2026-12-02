@@ -12,11 +12,10 @@
 
 import { getAllPosts } from '@/lib/blog/queries';
 import { getTerms } from '@/lib/blog/wiki';
+import { SITE_URL as BASE } from '@/lib/site';
 
 export const dynamic = 'force-static';
 export const revalidate = 3600;
-
-const BASE = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
 
 function trunc(text: string, max: number): string {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -55,6 +54,16 @@ export async function GET() {
 - [Blog](${BASE}/es/blog): Artículos sobre marketing, diseño y desarrollo.
 - [Glosario](${BASE}/es/wiki): Definiciones canónicas de los conceptos que usamos.
 - [Contacto](${BASE}/es/contact): Formulario de contacto.
+- [English version](${BASE}/en): The same site in English.
+
+## Servicios
+
+- [Branding](${BASE}/es/servicios/branding): Construimos marcas con metodología, fundamento y sistema.
+- [Ingeniería de Marca](${BASE}/es/servicios/ingenieria-de-marca): El framework integral de construcción de marca creado por Alkitu.
+- [Marketing Digital](${BASE}/es/servicios/marketing-digital): Motor de crecimiento medible, desde el descubrimiento hasta la fidelización.
+- [Webs Corporativas](${BASE}/es/servicios/webs-corporativas): Diseño y desarrollo de webs de empresa.
+- [Product Building](${BASE}/es/servicios/product-building): Diseñamos y desarrollamos productos digitales a medida.
+- [Web App Custom](${BASE}/es/servicios/product-building/web-app-custom): Plataformas digitales a medida.
 
 ## Temáticas del blog
 

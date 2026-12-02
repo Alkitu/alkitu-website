@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
 import { getDictionary } from "@/lib/dictionary";
-import { getSeoAlternates, getServiceSchema, getFaqSchema } from "@/lib/seo";
+import { pageMetadata, getServiceSchema, getFaqSchema } from "@/lib/seo";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import { ServiceHero, ServiceSection } from "../components";
 import FinalCTA from "../components/FinalCTA";
@@ -13,11 +13,12 @@ import { Breadcrumbs } from "@/app/components/molecules/breadcrumbs";
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
   const text = await getDictionary(lang);
-  return {
+  return pageMetadata({
+    lang,
+    path: '/servicios/product-building',
     title: text.servicios.productBuilding.hero.title,
     description: text.servicios.productBuilding.hero.subtitle,
-    alternates: getSeoAlternates(lang, '/servicios/product-building'),
-  };
+  });
 }
 
 // Icon mapper for Product Building services
@@ -78,7 +79,7 @@ export default async function ProductBuildingPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getServiceSchema({
         name: 'Product Building',
         description: 'Desarrollo de productos digitales a medida: web apps, aplicaciones iOS nativas, apps híbridas, prototipos funcionales y design systems.',
-        url: 'https://alkitu.com/es/servicios/product-building',
+        url: `/${lang}/servicios/product-building`,
       })) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(getFaqSchema([
         { question: '¿Qué es el product building?', answer: 'El product building es el proceso completo de diseñar, desarrollar y lanzar un producto digital: desde la investigación de mercado y el prototipado hasta el desarrollo full-stack y el lanzamiento. En Alkitu usamos metodología Spec-Driven Development para garantizar calidad.' },

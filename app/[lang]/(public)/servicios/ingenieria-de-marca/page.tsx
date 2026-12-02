@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
 import { getDictionary } from "@/lib/dictionary";
-import { getSeoAlternates, getServiceSchema, getFaqSchema } from "@/lib/seo";
+import { pageMetadata, getServiceSchema, getFaqSchema } from "@/lib/seo";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import { ServiceHero, ServiceSection } from "../components";
 import FinalCTA from "../components/FinalCTA";
@@ -12,11 +12,12 @@ import { Target, MessageSquare, Eye, Box, Zap, Star, ShieldCheck, Lightbulb, Roc
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
   const text = await getDictionary(lang);
-  return {
+  return pageMetadata({
+    lang,
+    path: '/servicios/ingenieria-de-marca',
     title: text.servicios.ingenieriaDeMarca.hero.title,
     description: text.servicios.ingenieriaDeMarca.hero.subtitle,
-    alternates: getSeoAlternates(lang, '/servicios/ingenieria-de-marca'),
-  };
+  });
 }
 
 export default async function IngenieriaDeMarcaPage({
@@ -52,7 +53,7 @@ export default async function IngenieriaDeMarcaPage({
           description: lang === 'es'
             ? 'Framework estratégico basado en ISO 20671 para construir marcas coherentes. Cubre ADN de marca, identidad verbal, identidad visual e identidad espacial.'
             : 'Strategic framework based on ISO 20671 to build coherent brands. Covers brand DNA, verbal identity, visual identity, and spatial identity.',
-          url: `https://alkitu.com/${lang}/servicios/ingenieria-de-marca`,
+          url: `/${lang}/servicios/ingenieria-de-marca`,
         }))
       }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{

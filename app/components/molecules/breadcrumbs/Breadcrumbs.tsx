@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Locale } from '@/i18n.config';
+import { SITE_URL } from '@/lib/site';
 
 interface BreadcrumbItem {
   label: string;
@@ -12,7 +13,7 @@ interface BreadcrumbsProps {
 }
 
 export function Breadcrumbs({ items, locale }: BreadcrumbsProps) {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
+  const baseUrl = SITE_URL;
 
   // JSON-LD BreadcrumbList schema
   const jsonLd = {

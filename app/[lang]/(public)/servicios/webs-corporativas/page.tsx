@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Locale } from "@/i18n.config";
 import { getDictionary } from "@/lib/dictionary";
-import { getSeoAlternates, getServiceSchema, getFaqSchema } from "@/lib/seo";
+import { pageMetadata, getServiceSchema, getFaqSchema } from "@/lib/seo";
 import TailwindGrid from "@/app/components/templates/grid/TailwindGrid";
 import Link from "next/link";
 import { ServiceHero, ServiceSection } from "../components";
@@ -13,11 +13,12 @@ import { Code2, MonitorCheck, ShoppingCart, ArrowRight } from "lucide-react";
 export async function generateMetadata({ params }: { params: Promise<{ lang: Locale }> }): Promise<Metadata> {
   const { lang } = await params;
   const text = await getDictionary(lang);
-  return {
+  return pageMetadata({
+    lang,
+    path: '/servicios/webs-corporativas',
     title: text.servicios.websCorporativas.hero.title,
     description: text.servicios.websCorporativas.hero.subtitle,
-    alternates: getSeoAlternates(lang, '/servicios/webs-corporativas'),
-  };
+  });
 }
 
 export default async function WebsCorporativasPage({
@@ -52,7 +53,7 @@ export default async function WebsCorporativasPage({
           description: lang === 'es'
             ? 'Diseño y desarrollo de webs corporativas profesionales con código custom (Next.js/React), WordPress o Shopify. Sitios rápidos, seguros y optimizados para SEO.'
             : 'Design and development of professional corporate websites with custom code (Next.js/React), WordPress, or Shopify. Fast, secure, and SEO-optimized sites.',
-          url: `https://alkitu.com/${lang}/servicios/webs-corporativas`,
+          url: `/${lang}/servicios/webs-corporativas`,
         }))
       }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{

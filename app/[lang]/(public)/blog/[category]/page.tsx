@@ -1,9 +1,11 @@
 import { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Locale, i18n } from '@/i18n.config';
 import { getDictionary } from '@/lib/dictionary';
 import { BlogContent } from '@/app/components/organisms/blog-content';
-import { getPosts, getCategories } from '@/lib/blog/queries';
+import { getPosts, getPost, getCategories } from '@/lib/blog/queries';
+import { pageMetadata, getSeoAlternates } from '@/lib/seo';
+import { SITE_URL } from '@/lib/site';
 import type { BlogLocale } from '@/lib/types/blog';
 
 /**
@@ -37,18 +39,26 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   const categories = await getCategories(lang as BlogLocale);
   const match = categories.find((c) => c.slug === category);
 
-  if (!match) return { title: 'Blog' };
+  if (!match) return { title: 'Blog', robots: { index: false } };
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://alkitu.com';
+  // hreflang only when the same category also exists in the other language;
+  // pointing at a 404 would invalidate the whole hreflang cluster.
+  const otherLang: BlogLocale = lang === 'es' ? 'en' : 'es';
+  const inOther = (await getCategories(otherLang)).some((c) => c.slug === category);
+  const path = `/blog/${category}`;
+  const alternates = inOther
+    ? getSeoAlternates(lang, path)
+    : { canonical: `${SITE_URL}/${lang}${path}`, languages: { [lang]: `${SITE_URL}/${lang}${path}` } };
 
-  return {
+  return pageMetadata({
+    lang,
     title: `${match.name} | Blog`,
     description:
       lang === 'es'
-        ? `Artículos sobre ${match.name.toLowerCase()}.`
-        : `Articles about ${match.name.toLowerCase()}.`,
-    alternates: { canonical: `${baseUrl}/${lang}/blog/${category}` },
-  };
+        ? `Artículos del blog de Alkitu sobre ${match.name.toLowerCase()}.`
+        : `Alkitu blog articles about ${match.name.toLowerCase()}.`,
+    alternates,
+  });
 }
 
 export default async function BlogCategoryPage({ params }: CategoryPageProps) {
@@ -61,7 +71,13 @@ export default async function BlogCategoryPage({ params }: CategoryPageProps) {
   ]);
 
   const match = categories.find((c) => c.slug === category);
-  if (!match) notFound();
+  if (!match) {
+    // Old links point at `/{lang}/blog/{post-slug}` (no category). If the
+    // segment is a post, send it to the post's canonical URL instead of a 404.
+    const post = await getPost(lang as BlogLocale, category);
+    if (post) permanentRedirect(post.url);
+    notFound();
+  }
 
   const posts = allPosts.filter((p) => p.categorySlug === category);
 
