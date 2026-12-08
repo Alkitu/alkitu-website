@@ -81,6 +81,24 @@ export default async function CookiePolicyPage({
             cookies={t.analyticsCookies.cookies}
             headers={t.tableHeaders}
           />
+
+          {/* Google Analytics */}
+          <h3 className="text-lg font-medium text-foreground mt-8 mb-2">
+            {t.googleAnalytics.title}
+          </h3>
+          <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed mb-2">
+            {t.googleAnalytics.description}
+          </p>
+          <p>
+            <a
+              href={t.googleAnalytics.privacyUrl}
+              className="text-primary hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.googleAnalytics.privacyLink}
+            </a>
+          </p>
         </section>
 
         {/* How to Manage Cookies */}
@@ -142,8 +160,8 @@ function CookieTable({
   cookies,
   headers,
 }: {
-  cookies: { name: string; purpose: string; duration: string; type: string }[];
-  headers: { name: string; purpose: string; duration: string; type: string };
+  cookies: { name: string; purpose: string; duration: string; type: string; provider: string }[];
+  headers: { name: string; purpose: string; duration: string; type: string; provider: string };
 }) {
   return (
     <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
@@ -154,6 +172,7 @@ function CookieTable({
             <th className="text-left px-4 py-3 font-medium text-foreground">{headers.purpose}</th>
             <th className="text-left px-4 py-3 font-medium text-foreground">{headers.duration}</th>
             <th className="text-left px-4 py-3 font-medium text-foreground">{headers.type}</th>
+            <th className="text-left px-4 py-3 font-medium text-foreground">{headers.provider}</th>
           </tr>
         </thead>
         <tbody>
@@ -173,6 +192,9 @@ function CookieTable({
               </td>
               <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
                 {cookie.type}
+              </td>
+              <td className="px-4 py-3 text-zinc-700 dark:text-zinc-300">
+                {cookie.provider}
               </td>
             </tr>
           ))}

@@ -83,6 +83,7 @@ export interface Translations {
     and: string;
     privacyPolicy: string;
     alwaysActive: string;
+    close: string;
   };
   cookiePolicyPage: Record<string, any>;
   privacyPolicyPage: Record<string, any>;

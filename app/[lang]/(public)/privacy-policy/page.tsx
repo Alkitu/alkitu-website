@@ -145,6 +145,26 @@ export default async function PrivacyPolicyPage({
           </div>
         </section>
 
+        {/* Google Analytics */}
+        <section className="mb-10">
+          <h2 className="text-xl font-semibold text-foreground mb-3">
+            {t.googleAnalytics.title}
+          </h2>
+          <p className="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed mb-2">
+            {t.googleAnalytics.description}
+          </p>
+          <p>
+            <a
+              href={t.googleAnalytics.privacyUrl}
+              className="text-primary hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.googleAnalytics.privacyLink}
+            </a>
+          </p>
+        </section>
+
         {/* Data Retention */}
         <section className="mb-10">
           <h2 className="text-xl font-semibold text-foreground mb-3">

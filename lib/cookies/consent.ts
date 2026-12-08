@@ -5,6 +5,8 @@
  * Manages user preferences for different cookie categories.
  */
 
+import { SITE_APEX_HOST } from '@/lib/site';
+
 export type CookieCategory = 'necessary' | 'analytics' | 'marketing';
 
 export interface CookieConsent {
@@ -139,6 +141,23 @@ export function savePreferences(analytics: boolean, marketing: boolean): CookieC
 }
 
 /**
+ * Google Analytics 4 cookies: `_ga` and `_ga_<stream>` (e.g. `_ga_JP30R55F55`).
+ */
+const GA_COOKIE_PATTERN = /^_ga(_.+)?$/;
+
+/**
+ * Delete a cookie wherever it may have been set: host-only, on the current
+ * host and on the registrable domain (GA4 writes `_ga` on `.alkitu.com`).
+ * Browsers ignore a `domain` that does not match the page (localhost, Preview).
+ */
+function deleteCookie(name: string): void {
+  const host = window.location.hostname;
+  for (const domain of ['', host, `.${SITE_APEX_HOST}`]) {
+    document.cookie = `${name}=; path=/; max-age=0${domain ? `; domain=${domain}` : ''}`;
+  }
+}
+
+/**
  * Remove cookies that the user has not consented to
  */
 function removeNonConsentedCookies(consent: CookieConsent): void {
@@ -147,6 +166,11 @@ function removeNonConsentedCookies(consent: CookieConsent): void {
   if (!consent.analytics) {
     // Remove analytics cookies
     document.cookie = 'session_fingerprint=; path=/; max-age=0';
+    document.cookie
+      .split('; ')
+      .map((row) => row.split('=')[0])
+      .filter((name) => GA_COOKIE_PATTERN.test(name))
+      .forEach(deleteCookie);
   }
 }
 

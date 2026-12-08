@@ -15,6 +15,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { SITE_URL, ORGANIZATION_ID, WEBSITE_ID, absoluteUrl } from '@/lib/site';
 import { DEFAULT_OG_IMAGE } from '@/lib/seo';
+import { CONSENT_MODE_DEFAULT_SCRIPT } from '@/lib/analytics/ga4';
 
 const translations = { en, es };
 
@@ -83,6 +84,12 @@ export default async function RootLayout({
   return (
     <html lang={lang} className={plusJakartaSans.variable} suppressHydrationWarning data-scroll-behavior="smooth">
       <head>
+        {/* Google Consent Mode v2: everything "denied" until the visitor opts in.
+            Must run before any Google tag; it makes no network request. */}
+        <script
+          id="consent-mode-default"
+          dangerouslySetInnerHTML={{ __html: CONSENT_MODE_DEFAULT_SCRIPT }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify({

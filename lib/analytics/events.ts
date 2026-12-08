@@ -12,6 +12,7 @@
  */
 
 import { isCategoryAllowed } from '@/lib/cookies/consent';
+import { getGa4Id } from '@/lib/analytics/ga4';
 
 declare global {
   interface Window {
@@ -22,17 +23,21 @@ declare global {
   }
 }
 
-const GA4_ID = process.env.NEXT_PUBLIC_GA4_ID || '';
 const GOOGLE_ADS_ID = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID || '';
 const GOOGLE_ADS_CONVERSION_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL || '';
 const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID || '';
 
 export const ANALYTICS_CONFIG = {
-  ga4Id: GA4_ID,
+  /** Resolved on each read: it depends on the page's host (see lib/analytics/ga4.ts). */
+  get ga4Id() {
+    return getGa4Id();
+  },
   googleAdsId: GOOGLE_ADS_ID,
   googleAdsConversionLabel: GOOGLE_ADS_CONVERSION_LABEL,
   metaPixelId: META_PIXEL_ID,
-  isGaConfigured: GA4_ID.length > 0,
+  get isGaConfigured() {
+    return getGa4Id().length > 0;
+  },
   isGoogleAdsConfigured: GOOGLE_ADS_ID.length > 0 && GOOGLE_ADS_CONVERSION_LABEL.length > 0,
   isMetaPixelConfigured: META_PIXEL_ID.length > 0,
 };
