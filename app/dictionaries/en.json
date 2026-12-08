@@ -1523,7 +1523,7 @@
       "items": [
         {
           "title": "Navigation Data",
-          "description": "Anonymous information about how you use our Website, including pages visited, time spent, and referral sources. This data is collected via cookies only with your consent."
+          "description": "Information about how you use our Website, linked to a random identifier and not to your name, including pages visited, time spent, and referral sources. This data is collected via cookies only with your consent."
         },
         {
           "title": "Contact Data",
@@ -1535,7 +1535,7 @@
         },
         {
           "title": "Technical Data",
-          "description": "Browser type, operating system, and general geographic location (country/region). This data is anonymized and used for analytics purposes only."
+          "description": "Browser type, operating system, and general geographic location (country/region). This data is used for analytics purposes only."
         }
       ]
     },
@@ -1561,7 +1561,7 @@
       "title": "How We Use Your Data",
       "items": [
         "To provide and maintain our Website",
-        "To improve our Website and services based on anonymous analytics",
+        "To improve our Website and services based on aggregated usage statistics",
         "To respond to your inquiries via the contact form",
         "To send newsletters (only with your explicit consent)",
         "To ensure the security and proper functioning of our Website"
@@ -1599,7 +1599,8 @@
       "title": "Data Retention",
       "description": "We retain your data only for as long as necessary for the purposes described in this policy:",
       "items": [
-        "Analytics data: 90 days",
+        "First-party analytics data: 90 days",
+        "Google Analytics: events, 2 months; data linked to a visitor identifier, 14 months from their last visit",
         "Contact form submissions: 12 months",
         "Newsletter subscriptions: Until you unsubscribe",
         "Cookie consent preferences: 1 year"

@@ -1486,7 +1486,7 @@
       "items": [
         {
           "title": "Datos de Navegación",
-          "description": "Información anónima sobre cómo usas nuestro Sitio Web, incluyendo páginas visitadas, tiempo de permanencia y fuentes de referencia. Estos datos se recopilan mediante cookies solo con tu consentimiento."
+          "description": "Información sobre cómo usas nuestro Sitio Web, asociada a un identificador aleatorio y no a tu nombre, incluyendo páginas visitadas, tiempo de permanencia y fuentes de referencia. Estos datos se recopilan mediante cookies solo con tu consentimiento."
         },
         {
           "title": "Datos de Contacto",
@@ -1498,7 +1498,7 @@
         },
         {
           "title": "Datos Técnicos",
-          "description": "Tipo de navegador, sistema operativo y ubicación geográfica general (país/región). Estos datos son anonimizados y se usan solo con fines analíticos."
+          "description": "Tipo de navegador, sistema operativo y ubicación geográfica general (país/región). Estos datos se usan solo con fines analíticos."
         }
       ]
     },
@@ -1524,7 +1524,7 @@
       "title": "Cómo Usamos tus Datos",
       "items": [
         "Para proporcionar y mantener nuestro Sitio Web",
-        "Para mejorar nuestro Sitio Web y servicios basándonos en analíticas anónimas",
+        "Para mejorar nuestro Sitio Web y servicios basándonos en estadísticas de uso agregadas",
         "Para responder a tus consultas a través del formulario de contacto",
         "Para enviar boletines informativos (solo con tu consentimiento explícito)",
         "Para garantizar la seguridad y el correcto funcionamiento de nuestro Sitio Web"
@@ -1562,7 +1562,8 @@
       "title": "Retención de Datos",
       "description": "Conservamos tus datos solo durante el tiempo necesario para los fines descritos en esta política:",
       "items": [
-        "Datos analíticos: 90 días",
+        "Datos analíticos propios: 90 días",
+        "Google Analytics: los eventos, 2 meses; los datos ligados a un identificador de visitante, 14 meses desde su última visita",
         "Envíos del formulario de contacto: 12 meses",
         "Suscripciones al boletín: Hasta que canceles la suscripción",
         "Preferencias de consentimiento de cookies: 1 año"
