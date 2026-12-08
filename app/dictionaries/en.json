@@ -1408,12 +1408,13 @@
     "cookiePolicy": "Cookie Policy",
     "and": "and",
     "privacyPolicy": "Privacy Policy",
-    "alwaysActive": "Always active"
+    "alwaysActive": "Always active",
+    "close": "Close"
   },
   "cookiePolicyPage": {
     "title": "Cookie Policy",
     "metaDescription": "Learn about how Alkitu uses cookies, their purposes, and how to manage your preferences.",
-    "lastUpdated": "Last updated: March 2026",
+    "lastUpdated": "Last updated: December 2026",
     "intro": "This Cookie Policy explains what cookies are, how Alkitu (\"we\", \"us\", \"our\") uses them on our website alkitu.com (the \"Website\"), and your choices regarding cookies.",
     "whatAreCookies": {
       "title": "What Are Cookies?",
@@ -1431,33 +1432,57 @@
           "name": "cookie_consent",
           "purpose": "Stores your cookie consent preferences",
           "duration": "1 year",
-          "type": "Necessary"
+          "type": "Necessary",
+          "provider": "Alkitu"
         },
         {
           "name": "NEXT_LOCALE",
           "purpose": "Stores your language preference (English/Spanish)",
           "duration": "1 year",
-          "type": "Necessary"
+          "type": "Necessary",
+          "provider": "Alkitu"
         },
         {
           "name": "theme",
           "purpose": "Stores your theme preference (light/dark mode)",
           "duration": "1 year",
-          "type": "Necessary"
+          "type": "Necessary",
+          "provider": "Alkitu"
         }
       ]
     },
     "analyticsCookies": {
       "title": "Analytics Cookies",
-      "description": "These cookies help us understand how visitors use the Website by collecting and reporting information anonymously. This helps us improve the Website.",
+      "description": "These cookies help us understand how visitors use the Website so we can improve it. They are only set after you accept analytics cookies in the cookie banner, and you can change your choice at any time with the cookie button at the bottom right of every page.",
       "cookies": [
         {
           "name": "session_fingerprint",
           "purpose": "Anonymous session identifier for usage analytics",
           "duration": "1 hour",
-          "type": "Analytics"
+          "type": "Analytics",
+          "provider": "Alkitu"
+        },
+        {
+          "name": "_ga",
+          "purpose": "Google Analytics 4: distinguishes visitors with a random identifier to produce aggregated usage statistics",
+          "duration": "2 years",
+          "type": "Analytics (first-party)",
+          "provider": "Google Ireland Ltd"
+        },
+        {
+          "name": "_ga_JP30R55F55",
+          "purpose": "Google Analytics 4: keeps the state of the current session",
+          "duration": "2 years",
+          "type": "Analytics (first-party)",
+          "provider": "Google Ireland Ltd"
         }
       ]
+    },
+    "googleAnalytics": {
+      "title": "Google Analytics",
+      "description": "Google Analytics 4 is provided by Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Ireland), which processes the data on our behalf as a data processor. It is loaded only after you accept analytics cookies; until then no request is made to Google. If you withdraw your consent, we stop Google Analytics and delete its cookies. Google may transfer data to Google LLC in the United States, which is certified under the EU-US Data Privacy Framework.",
+      "privacyLink": "Google Privacy Policy",
+      "privacyUrl": "https://policies.google.com/privacy"
     },
     "manageCookies": {
       "title": "How to Manage Cookies",
@@ -1476,13 +1501,14 @@
       "name": "Cookie",
       "purpose": "Purpose",
       "duration": "Duration",
-      "type": "Type"
+      "type": "Type",
+      "provider": "Provider"
     }
   },
   "privacyPolicyPage": {
     "title": "Privacy Policy",
     "metaDescription": "Learn about how Alkitu collects, uses, and protects your personal data in compliance with GDPR.",
-    "lastUpdated": "Last updated: March 2026",
+    "lastUpdated": "Last updated: December 2026",
     "intro": "At Alkitu, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, store, and protect your personal data when you visit our website alkitu.com (the \"Website\"), in compliance with the General Data Protection Regulation (GDPR) and applicable data protection laws.",
     "dataController": {
       "title": "Data Controller",
@@ -1497,7 +1523,7 @@
       "items": [
         {
           "title": "Navigation Data",
-          "description": "Anonymous information about how you use our Website, including pages visited, time spent, and referral sources. This data is collected via cookies only with your consent."
+          "description": "Information about how you use our Website, linked to a random identifier and not to your name, including pages visited, time spent, and referral sources. This data is collected via cookies only with your consent."
         },
         {
           "title": "Contact Data",
@@ -1509,7 +1535,7 @@
         },
         {
           "title": "Technical Data",
-          "description": "Browser type, operating system, and general geographic location (country/region). This data is anonymized and used for analytics purposes only."
+          "description": "Browser type, operating system, and general geographic location (country/region). This data is used for analytics purposes only."
         }
       ]
     },
@@ -1535,7 +1561,7 @@
       "title": "How We Use Your Data",
       "items": [
         "To provide and maintain our Website",
-        "To improve our Website and services based on anonymous analytics",
+        "To improve our Website and services based on aggregated usage statistics",
         "To respond to your inquiries via the contact form",
         "To send newsletters (only with your explicit consent)",
         "To ensure the security and proper functioning of our Website"
@@ -1556,14 +1582,25 @@
         {
           "service": "Resend",
           "purpose": "Email delivery for contact forms and newsletters"
+        },
+        {
+          "service": "Google Analytics (Google Ireland Ltd)",
+          "purpose": "Website usage statistics, only if you accept analytics cookies"
         }
       ]
+    },
+    "googleAnalytics": {
+      "title": "Google Analytics",
+      "description": "If you accept analytics cookies, we use Google Analytics 4 to measure in aggregate how the Website is used (pages visited, device, browser and approximate location). Google Ireland Limited processes this data on our behalf as a data processor, and it may be transferred to Google LLC in the United States, which is certified under the EU-US Data Privacy Framework. Without your consent Google Analytics is not loaded, and you can withdraw it at any time with the cookie button at the bottom right of every page. Our Cookie Policy lists the cookies it uses.",
+      "privacyLink": "Google Privacy Policy",
+      "privacyUrl": "https://policies.google.com/privacy"
     },
     "dataRetention": {
       "title": "Data Retention",
       "description": "We retain your data only for as long as necessary for the purposes described in this policy:",
       "items": [
-        "Analytics data: 90 days",
+        "First-party analytics data: 90 days",
+        "Google Analytics: events, 2 months; data linked to a visitor identifier, 14 months from their last visit",
         "Contact form submissions: 12 months",
         "Newsletter subscriptions: Until you unsubscribe",
         "Cookie consent preferences: 1 year"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useTranslationContext } from '@/app/context/TranslationContext';
@@ -20,6 +20,12 @@ export default function CookieConsentBanner() {
   const [consentGiven, setConsentGiven] = useState(false);
   const [analyticsEnabled, setAnalyticsEnabled] = useState(false);
   const [marketingEnabled, setMarketingEnabled] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const settingsButtonRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
+  const analyticsLabelId = useId();
+  const marketingLabelId = useId();
 
   const t = translations?.cookieConsent;
 
@@ -43,12 +49,51 @@ export default function CookieConsentBanner() {
     return undefined;
   }, []);
 
+  // Accessibility: move focus into the dialog when it opens and give it back
+  // when it closes (to where it was, or to the cookie settings button).
+  useEffect(() => {
+    if (!visible) return undefined;
+    const previous = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => {
+      const target = previous?.isConnected && previous !== document.body ? previous : settingsButtonRef.current;
+      target?.focus({ preventScroll: true });
+    };
+  }, [visible]);
+
+  // Escape closes the dialog once a choice exists; Tab stays inside it (aria-modal).
+  useEffect(() => {
+    if (!visible) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      if (e.key === 'Escape') {
+        if (consentGiven) setVisible(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const focusable = dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled])');
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey ? active === first || active === dialog : active === last) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!dialog.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [visible, consentGiven]);
+
+  // No reload needed: analytics loaders react to the consent-change event.
   const handleAcceptAll = useCallback(() => {
     acceptAll();
     setVisible(false);
     setConsentGiven(true);
-    // Reload to activate analytics
-    window.location.reload();
   }, []);
 
   const handleRejectAll = useCallback(() => {
@@ -61,9 +106,6 @@ export default function CookieConsentBanner() {
     savePreferences(analyticsEnabled, marketingEnabled);
     setVisible(false);
     setConsentGiven(true);
-    if (analyticsEnabled) {
-      window.location.reload();
-    }
   }, [analyticsEnabled, marketingEnabled]);
 
   const handleOpenSettings = useCallback(() => {
@@ -84,11 +126,13 @@ export default function CookieConsentBanner() {
       {/* Floating cookie settings button — only after consent and when banner is closed */}
       {!visible && consentGiven && (
         <button
+          ref={settingsButtonRef}
+          type="button"
           onClick={handleOpenSettings}
           className="fixed bottom-4 right-4 z-30 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 rounded-full w-10 h-10 flex items-center justify-center shadow-lg transition-colors cursor-pointer"
           aria-label={t.title}
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" className="text-zinc-600 dark:text-zinc-300" />
             <circle cx="8" cy="10" r="1.5" fill="currentColor" className="text-zinc-600 dark:text-zinc-300" />
             <circle cx="14" cy="8" r="1" fill="currentColor" className="text-zinc-600 dark:text-zinc-300" />
@@ -121,24 +165,34 @@ export default function CookieConsentBanner() {
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
               className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6"
             >
-              <div className="max-w-3xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+              <div
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                aria-describedby={descriptionId}
+                tabIndex={-1}
+                className="max-w-3xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-zinc-200 dark:border-zinc-700 overflow-hidden outline-none"
+              >
                 {/* Header */}
                 <div className="p-5 md:p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h2 className="text-lg font-semibold text-foreground">
+                      <h2 id={titleId} className="text-lg font-semibold text-foreground">
                         {t.title}
                       </h2>
-                      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      <p id={descriptionId} className="mt-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
                         {t.description}
                       </p>
                     </div>
                     {consentGiven && (
                       <button
+                        type="button"
                         onClick={() => setVisible(false)}
+                        aria-label={t.close}
                         className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors shrink-0 cursor-pointer"
                       >
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                           <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                         </svg>
                       </button>
@@ -170,24 +224,26 @@ export default function CookieConsentBanner() {
                           {/* Analytics cookies */}
                           <div className="flex items-center justify-between p-3 bg-zinc-50 dark:bg-zinc-800 rounded-lg">
                             <div className="flex-1 pr-4">
-                              <p className="text-sm font-medium text-foreground">{t.analytics.title}</p>
+                              <p id={analyticsLabelId} className="text-sm font-medium text-foreground">{t.analytics.title}</p>
                               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{t.analytics.description}</p>
                             </div>
                             <ToggleSwitch
                               enabled={analyticsEnabled}
                               onChange={setAnalyticsEnabled}
+                              labelledBy={analyticsLabelId}
                             />
                           </div>
 
                           {/* Marketing cookies */}
                           <div className="flex items-center justify-between p-3 bg-zinc-50 dark:bg-zinc-800 rounded-lg">
                             <div className="flex-1 pr-4">
-                              <p className="text-sm font-medium text-foreground">{t.marketing.title}</p>
+                              <p id={marketingLabelId} className="text-sm font-medium text-foreground">{t.marketing.title}</p>
                               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{t.marketing.description}</p>
                             </div>
                             <ToggleSwitch
                               enabled={marketingEnabled}
                               onChange={setMarketingEnabled}
+                              labelledBy={marketingLabelId}
                             />
                           </div>
                         </div>
@@ -259,14 +315,18 @@ export default function CookieConsentBanner() {
 function ToggleSwitch({
   enabled,
   onChange,
+  labelledBy,
 }: {
   enabled: boolean;
   onChange: (value: boolean) => void;
+  labelledBy: string;
 }) {
   return (
     <button
+      type="button"
       role="switch"
       aria-checked={enabled}
+      aria-labelledby={labelledBy}
       onClick={() => onChange(!enabled)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
         enabled ? 'bg-primary' : 'bg-zinc-300 dark:bg-zinc-600'

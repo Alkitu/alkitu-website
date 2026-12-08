@@ -1371,12 +1371,13 @@
     "cookiePolicy": "Política de Cookies",
     "and": "y",
     "privacyPolicy": "Política de Privacidad",
-    "alwaysActive": "Siempre activa"
+    "alwaysActive": "Siempre activa",
+    "close": "Cerrar"
   },
   "cookiePolicyPage": {
     "title": "Política de Cookies",
     "metaDescription": "Conoce cómo Alkitu utiliza cookies, sus propósitos y cómo gestionar tus preferencias.",
-    "lastUpdated": "Última actualización: Marzo 2026",
+    "lastUpdated": "Última actualización: Diciembre 2026",
     "intro": "Esta Política de Cookies explica qué son las cookies, cómo Alkitu (\"nosotros\", \"nuestro\") las utiliza en nuestro sitio web alkitu.com (el \"Sitio Web\") y tus opciones respecto a las cookies.",
     "whatAreCookies": {
       "title": "¿Qué Son las Cookies?",
@@ -1394,33 +1395,57 @@
           "name": "cookie_consent",
           "purpose": "Almacena tus preferencias de consentimiento de cookies",
           "duration": "1 año",
-          "type": "Necesaria"
+          "type": "Necesaria",
+          "provider": "Alkitu"
         },
         {
           "name": "NEXT_LOCALE",
           "purpose": "Almacena tu preferencia de idioma (Inglés/Español)",
           "duration": "1 año",
-          "type": "Necesaria"
+          "type": "Necesaria",
+          "provider": "Alkitu"
         },
         {
           "name": "theme",
           "purpose": "Almacena tu preferencia de tema (modo claro/oscuro)",
           "duration": "1 año",
-          "type": "Necesaria"
+          "type": "Necesaria",
+          "provider": "Alkitu"
         }
       ]
     },
     "analyticsCookies": {
       "title": "Cookies Analíticas",
-      "description": "Estas cookies nos ayudan a entender cómo los visitantes usan el Sitio Web recopilando información de forma anónima. Esto nos permite mejorar el Sitio Web.",
+      "description": "Estas cookies nos ayudan a entender cómo los visitantes usan el Sitio Web para poder mejorarlo. Solo se instalan después de que aceptes las cookies analíticas en el aviso de cookies, y puedes cambiar tu elección en cualquier momento con el botón de cookies de la esquina inferior derecha de cada página.",
       "cookies": [
         {
           "name": "session_fingerprint",
           "purpose": "Identificador de sesión anónimo para analíticas de uso",
           "duration": "1 hora",
-          "type": "Analítica"
+          "type": "Analítica",
+          "provider": "Alkitu"
+        },
+        {
+          "name": "_ga",
+          "purpose": "Google Analytics 4: distingue a los visitantes con un identificador aleatorio para elaborar estadísticas de uso agregadas",
+          "duration": "2 años",
+          "type": "Analítica (propia)",
+          "provider": "Google Ireland Ltd"
+        },
+        {
+          "name": "_ga_JP30R55F55",
+          "purpose": "Google Analytics 4: mantiene el estado de la sesión actual",
+          "duration": "2 años",
+          "type": "Analítica (propia)",
+          "provider": "Google Ireland Ltd"
         }
       ]
+    },
+    "googleAnalytics": {
+      "title": "Google Analytics",
+      "description": "Google Analytics 4 lo presta Google Ireland Limited (Gordon House, Barrow Street, Dublín 4, Irlanda), que trata los datos por cuenta nuestra como encargado del tratamiento. Solo se carga después de que aceptes las cookies analíticas; hasta entonces no se hace ninguna petición a Google. Si retiras tu consentimiento, detenemos Google Analytics y borramos sus cookies. Google puede transferir datos a Google LLC en Estados Unidos, que está certificada en el Marco de Privacidad de Datos UE-EE. UU. (EU-US Data Privacy Framework).",
+      "privacyLink": "Política de Privacidad de Google",
+      "privacyUrl": "https://policies.google.com/privacy?hl=es"
     },
     "manageCookies": {
       "title": "Cómo Gestionar las Cookies",
@@ -1439,13 +1464,14 @@
       "name": "Cookie",
       "purpose": "Propósito",
       "duration": "Duración",
-      "type": "Tipo"
+      "type": "Tipo",
+      "provider": "Proveedor"
     }
   },
   "privacyPolicyPage": {
     "title": "Política de Privacidad",
     "metaDescription": "Conoce cómo Alkitu recopila, usa y protege tus datos personales en cumplimiento con el RGPD.",
-    "lastUpdated": "Última actualización: Marzo 2026",
+    "lastUpdated": "Última actualización: Diciembre 2026",
     "intro": "En Alkitu, nos comprometemos a proteger tu privacidad. Esta Política de Privacidad explica cómo recopilamos, usamos, almacenamos y protegemos tus datos personales cuando visitas nuestro sitio web alkitu.com (el \"Sitio Web\"), en cumplimiento con el Reglamento General de Protección de Datos (RGPD) y las leyes de protección de datos aplicables.",
     "dataController": {
       "title": "Responsable del Tratamiento",
@@ -1460,7 +1486,7 @@
       "items": [
         {
           "title": "Datos de Navegación",
-          "description": "Información anónima sobre cómo usas nuestro Sitio Web, incluyendo páginas visitadas, tiempo de permanencia y fuentes de referencia. Estos datos se recopilan mediante cookies solo con tu consentimiento."
+          "description": "Información sobre cómo usas nuestro Sitio Web, asociada a un identificador aleatorio y no a tu nombre, incluyendo páginas visitadas, tiempo de permanencia y fuentes de referencia. Estos datos se recopilan mediante cookies solo con tu consentimiento."
         },
         {
           "title": "Datos de Contacto",
@@ -1472,7 +1498,7 @@
         },
         {
           "title": "Datos Técnicos",
-          "description": "Tipo de navegador, sistema operativo y ubicación geográfica general (país/región). Estos datos son anonimizados y se usan solo con fines analíticos."
+          "description": "Tipo de navegador, sistema operativo y ubicación geográfica general (país/región). Estos datos se usan solo con fines analíticos."
         }
       ]
     },
@@ -1498,7 +1524,7 @@
       "title": "Cómo Usamos tus Datos",
       "items": [
         "Para proporcionar y mantener nuestro Sitio Web",
-        "Para mejorar nuestro Sitio Web y servicios basándonos en analíticas anónimas",
+        "Para mejorar nuestro Sitio Web y servicios basándonos en estadísticas de uso agregadas",
         "Para responder a tus consultas a través del formulario de contacto",
         "Para enviar boletines informativos (solo con tu consentimiento explícito)",
         "Para garantizar la seguridad y el correcto funcionamiento de nuestro Sitio Web"
@@ -1519,14 +1545,25 @@
         {
           "service": "Resend",
           "purpose": "Entrega de correos electrónicos para formularios de contacto y boletines"
+        },
+        {
+          "service": "Google Analytics (Google Ireland Ltd)",
+          "purpose": "Estadísticas de uso del Sitio Web, solo si aceptas las cookies analíticas"
         }
       ]
+    },
+    "googleAnalytics": {
+      "title": "Google Analytics",
+      "description": "Si aceptas las cookies analíticas, usamos Google Analytics 4 para medir de forma agregada cómo se usa el Sitio Web (páginas visitadas, dispositivo, navegador y ubicación aproximada). Google Ireland Limited trata estos datos por cuenta nuestra como encargado del tratamiento, y pueden transferirse a Google LLC en Estados Unidos, que está certificada en el Marco de Privacidad de Datos UE-EE. UU. (EU-US Data Privacy Framework). Sin tu consentimiento Google Analytics no se carga, y puedes retirarlo en cualquier momento con el botón de cookies de la esquina inferior derecha de cada página. Nuestra Política de Cookies detalla las cookies que usa.",
+      "privacyLink": "Política de Privacidad de Google",
+      "privacyUrl": "https://policies.google.com/privacy?hl=es"
     },
     "dataRetention": {
       "title": "Retención de Datos",
       "description": "Conservamos tus datos solo durante el tiempo necesario para los fines descritos en esta política:",
       "items": [
-        "Datos analíticos: 90 días",
+        "Datos analíticos propios: 90 días",
+        "Google Analytics: los eventos, 2 meses; los datos ligados a un identificador de visitante, 14 meses desde su última visita",
         "Envíos del formulario de contacto: 12 meses",
         "Suscripciones al boletín: Hasta que canceles la suscripción",
         "Preferencias de consentimiento de cookies: 1 año"
